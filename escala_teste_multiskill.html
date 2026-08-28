@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escala de Técnicos — Teste por Skill</title>
+<style>
+:root {
+  --navy:#092f40; --navy2:#0d4054; --line:#d8e1e5; --bg:#f4f7f8;
+  --ar:#1b8a5a; --ar-bg:#dff4e8; --rp:#a44a2a; --rp-bg:#fde9df;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:Segoe UI,Arial,sans-serif; background:var(--bg); color:#17313c; }
+.header { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; padding:24px 28px; }
+.header h1 { margin:0 0 6px; font-size:24px; }
+.header p { margin:0; opacity:.86; }
+.wrap { padding:20px 24px 30px; max-width:1900px; margin:auto; }
+.cards { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:15px 17px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+.card .num { font-size:26px; font-weight:800; color:var(--navy); }
+.card .lbl { font-size:12px; color:#60757e; margin-top:3px; }
+.controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); padding:12px; border-radius:12px; margin-bottom:12px; }
+select,input { border:1px solid #cbd8dd; border-radius:8px; padding:9px 11px; background:#fff; color:#17313c; }
+input { min-width:260px; }
+.ar-entry { display:grid; grid-template-columns:minmax(180px,220px) minmax(260px,1fr) auto; gap:10px; align-items:end; background:#eef8f2; border:1px solid #b9dfc8; border-radius:12px; padding:14px; margin-bottom:12px; }
+.ar-entry label { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:700; color:#245c42; }
+.ar-entry select[multiple] { min-width:220px; min-height:82px; resize:both; overflow:auto; }
+.ar-entry textarea { min-height:42px; resize:vertical; border:1px solid #b8d4c1; border-radius:8px; padding:9px 11px; font:inherit; color:#17313c; }
+.ar-entry button { border:0; border-radius:8px; padding:10px 14px; background:var(--ar); color:#fff; font-weight:700; cursor:pointer; }
+.ar-entry button.secondary { background:#fff; color:#245c42; border:1px solid #b8d4c1; }
+.ar-entry button.danger { background:#fff; color:#a44a2a; border:1px solid #edb49e; }
+.ar-actions { display:flex; gap:8px; align-items:center; }
+.activity-buttons { display:flex; gap:6px; align-items:center; }
+.activity-buttons button { min-width:48px; }
+.activity-buttons button.active { outline:3px solid rgba(27,138,90,.2); }
+.ar-status { grid-column:1 / -1; margin:0; color:#397052; font-size:12px; }
+.month-hidden { display:none !important; }
+.note { margin:12px 0; background:#fffdf0; border:1px solid #eadf9c; border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.45; }
+.table-wrap { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:auto; max-height:70vh; box-shadow:0 3px 12px rgba(0,0,0,.05); }
+table { border-collapse:separate; border-spacing:0; min-width:1900px; width:max-content; font-size:11px; }
+th,td { border-right:1px solid #d7e0e4; border-bottom:1px solid #d7e0e4; height:32px; text-align:center; }
+thead th { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; font-weight:700; }
+thead th.day { min-width:47px; }
+thead th.day span { font-weight:500; opacity:.9; }
+.weekend { background:#123f50 !important; }
+.sticky { position:sticky; z-index:3; background:#fff; }
+.reg { left:0; width:85px; min-width:85px; text-align:left; padding-left:10px; font-weight:700; }
+.lider { left:85px; width:90px; min-width:90px; text-align:left; padding-left:8px; font-weight:700; }
+.tech { left:175px; width:270px; min-width:270px; text-align:left; padding-left:9px; font-weight:700; }
+.skill { left:445px; position:sticky; z-index:3; background:#fff; width:205px; min-width:205px; }
+thead .sticky { z-index:8; background:var(--navy); }
+thead th.skill { z-index:8; background:var(--navy); color:#fff; }
+tr:hover td { background:#f5fafb; }
+tr:hover td.work-ar, tr:hover td.work-rp { filter:brightness(.98); }
+.badge { display:inline-block; padding:5px 7px; border-radius:999px; font-size:9px; font-weight:800; line-height:1; }
+.badge.ar { background:var(--ar-bg); color:var(--ar); }
+.badge.rp { background:var(--rp-bg); color:var(--rp); }
+.shift { min-width:47px; font-weight:800; }
+.work-ar { background:var(--ar-bg); color:var(--ar); }
+.work-rp { background:var(--rp-bg); color:var(--rp); }
+.work-mult { background:#e6edf7; color:#315b8d; }
+.off { background:#f7f8f9; color:#b3bdc1; font-weight:400; }
+.legend { display:flex; gap:18px; align-items:center; font-size:12px; margin-left:auto; }
+.legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
+.legend .l-ar::before { background:var(--ar-bg); border:1px solid #9ad8b8; }
+.legend .l-rp::before { background:var(--rp-bg); border:1px solid #edb49e; }
+.legend .l-off::before { background:#f7f8f9; border:1px solid #dce2e5; }
+.mobile-skill { display:none; }
+.footer { color:#6c7f86; font-size:12px; margin-top:12px; }
+@media(max-width:900px) {
+  .cards { grid-template-columns:repeat(2,1fr); }
+  .legend { width:100%; margin-left:0; }
+  .ar-entry { grid-template-columns:1fr; align-items:stretch; }
+  .ar-actions { justify-content:flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Escala operacional — teste por especialidade</h1>
+  <p>Modelo proposto: parte da equipe dedicada a <b>Ativação + Remanejamento</b> e parte dedicada exclusivamente a <b>Reparo</b>.</p>
+</div>
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="num">48</div><div class="lbl">Registros de técnicos</div></div>
+    <div class="card"><div class="num">24</div><div class="lbl">Ativação + Remanejamento</div></div>
+    <div class="card"><div class="num">22</div><div class="lbl">Reparo</div></div>
+    <div class="card"><div class="num">6 × 1</div><div class="lbl">Padrão de folga usado neste modelo</div></div>
+  </div>
+
+  <div class="controls">
+    <select id="reg">
+      <option value="">Todas as regiões</option>
+      <option>Curitiba</option><option>Litoral</option>
+    </select>
+    <select id="lider">
+      <option value="">Todos os líderes</option>
+      <option>Cristiano</option><option>Israel</option><option>Marcelo</option><option>Jefferson</option>
+    </select>
+    <select id="skill">
+      <option value="">Todos os skills</option>
+      <option value="AR">Ativação + Remanejamento</option>
+      <option value="RP">Reparo</option>
+    </select>
+    <select id="month">
+      <option value="">Todos os meses</option>
+      <option value="2026-08">Agosto/2026</option>
+      <option value="2026-09">Setembro/2026</option>
+      <option value="2026-10">Outubro/2026</option>
+      <option value="2026-11">Novembro/2026</option>
+      <option value="2026-12">Dezembro/2026</option>
+    </select>
+    <select id="fill-status">
+      <option value="">Todos os dias</option>
+      <option value="empty">Somente dias sem preenchimento</option>
+    </select>
+    <input id="search" placeholder="Buscar técnico...">
+    <div class="legend">
+      <span class="l-ar">AR = Ativação + Remanejamento</span>
+      <span class="l-rp">RP = Reparo</span>
+      <span class="l-off">Folga</span>
+    </div>
+  </div>
+
+  <form class="ar-entry" id="ar-entry">
+    <label>Dia da atividade
+      <select id="ar-date" multiple required></select>
+      <span><input type="checkbox" id="select-all-dates"> Selecionar todos</span>
+    </label>
+    <label>Técnicos que farão a atividade
+      <textarea id="ar-technicians" placeholder="Digite um nome por linha ou separado por vírgula"></textarea>
+    </label>
+    <div class="ar-actions">
+      <div class="activity-buttons" role="group" aria-label="Tipo de atividade">
+        <button type="button" class="activity-button active" data-activity="AR">AR</button>
+        <button type="button" class="activity-button" data-activity="R">R</button>
+        <button type="button" class="activity-button" data-activity="Mult">Mult</button>
+      </div>
+      <button type="submit">Aplicar</button>
+      <button type="button" class="secondary" id="clear-ar">Limpar dia</button>
+      <button type="button" class="danger" id="clear-all">Limpar todos os dias</button>
+    </div>
+    <p class="ar-status" id="ar-status" role="status">Selecione uma ou mais datas. Atividade selecionada: AR.</p>
+  </form>
+
+  <div class="note">
+    <b>Como eu estruturaria o teste:</b> separar o fluxo por skill evita que todo técnico precise absorver todos os tipos de atividade ao mesmo tempo.
+    A sugestão inicial é manter o mesmo skill para o técnico mesmo quando ele aparece em mais de uma liderança.
+    Antes de efetivar, compare por 2 a 4 semanas: volume recebido, produtividade por técnico, SLA, backlog, deslocamento, retrabalho e necessidade de apoio entre as duas células.
+  </div>
+
+  <div class="table-wrap">
+    <table id="escala">
+      <thead>
+        <tr>
+          <th class="sticky reg">Região</th>
+          <th class="sticky lider">Líder</th>
+          <th class="sticky tech">Técnico</th>
+          <th class="skill">Skill</th>
+          <th class="day " title="31/08/2026">Seg<br><span>31/08</span></th><th class="day " title="01/09/2026">Ter<br><span>01/09</span></th><th class="day " title="02/09/2026">Qua<br><span>02/09</span></th><th class="day " title="03/09/2026">Qui<br><span>03/09</span></th><th class="day " title="04/09/2026">Sex<br><span>04/09</span></th><th class="day weekend" title="05/09/2026">Sáb<br><span>05/09</span></th><th class="day weekend" title="06/09/2026">Dom<br><span>06/09</span></th><th class="day " title="07/09/2026">Seg<br><span>07/09</span></th><th class="day " title="08/09/2026">Ter<br><span>08/09</span></th><th class="day " title="09/09/2026">Qua<br><span>09/09</span></th><th class="day " title="10/09/2026">Qui<br><span>10/09</span></th><th class="day " title="11/09/2026">Sex<br><span>11/09</span></th><th class="day weekend" title="12/09/2026">Sáb<br><span>12/09</span></th><th class="day weekend" title="13/09/2026">Dom<br><span>13/09</span></th><th class="day " title="14/09/2026">Seg<br><span>14/09</span></th><th class="day " title="15/09/2026">Ter<br><span>15/09</span></th><th class="day " title="16/09/2026">Qua<br><span>16/09</span></th><th class="day " title="17/09/2026">Qui<br><span>17/09</span></th><th class="day " title="18/09/2026">Sex<br><span>18/09</span></th><th class="day weekend" title="19/09/2026">Sáb<br><span>19/09</span></th><th class="day weekend" title="20/09/2026">Dom<br><span>20/09</span></th><th class="day " title="21/09/2026">Seg<br><span>21/09</span></th><th class="day " title="22/09/2026">Ter<br><span>22/09</span></th><th class="day " title="23/09/2026">Qua<br><span>23/09</span></th><th class="day " title="24/09/2026">Qui<br><span>24/09</span></th><th class="day " title="25/09/2026">Sex<br><span>25/09</span></th><th class="day weekend" title="26/09/2026">Sáb<br><span>26/09</span></th><th class="day weekend" title="27/09/2026">Dom<br><span>27/09</span></th><th class="day " title="28/09/2026">Seg<br><span>28/09</span></th><th class="day " title="29/09/2026">Ter<br><span>29/09</span></th><th class="day " title="30/09/2026">Qua<br><span>30/09</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">ADRIANO JOAO LINO ROCHA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">ALISSOM DA SILVA<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">DAVI LUIZ SERRANO<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">DIEGO FELIPE GOMES<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">DIEGO FELIZARDO DE OLIVEIRA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">EDUARDO DE LIMA RIBEIRO ALEGRO<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">ERICO LEANDRO ROSA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">HEBER DE SOUZA FLÁVIO<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">JOHNATHAN ATTOS DE SOUSA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">JOSE CARLOS ZACARIAS<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">LEONARDO FERNANDES LUCAS<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">LUCAS MARINHAK<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">LUCAS SILVA MARTINS<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">LUCIANO ANDRÉ DE OLIVEIRA<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Cristiano" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Cristiano</td><td class="sticky tech">ANDERSON FABIANO DE OLIVEIRA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">BRUNO ANTONIO DOS SANTOS WISNIESKI<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">ELIAS HENRIQUE DO CARMO ANDRADE<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">FERNANDO DE LARA BIAVA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">GILBERTO DE OLIVEIRA MIRANDA<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">MARCELO PINHEIRO FERREIRA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">MAURICIO CARLOS LUCAS<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">SAMUEL SANTOS<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">TIAGO SUREK<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">WALTER CHRISTIAN SILVA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">WERYCLES GILBERTO DE OLIVEIRA PEREIRA<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="AR"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">CLEITON SAMONEK<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">GILSON RISKE<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td></tr><tr data-reg="Curitiba" data-lider="Israel" data-skill="RP"><td class="sticky reg">Curitiba</td><td class="sticky lider">Israel</td><td class="sticky tech">RICARDO JOSÉ GONZALEZ QUINTEIRO<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">EVERTON BALBINO DE OLIVEIRA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">GABRIEL HENRIQUE PEREIRA<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">JHONATAN AMADEU BATISTA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">JOSE ZUZA DE LIRA FILHO<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">LEANDRO GARCIA FELISINO<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">MARCEL PINHEIRO PONTES<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">NILTON JOSE DA SILVA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">RAFAEL LUCIANO LEMOS COPETI<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Marcelo" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Marcelo</td><td class="sticky tech">ROGERIO ALVES GARCIA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">EVERTON BALBINO DE OLIVEIRA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">GABRIEL HENRIQUE PEREIRA<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">JHONATAN AMADEU BATISTA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">JOSE ZUZA DE LIRA FILHO<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">LEANDRO GARCIA FELISINO<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">MARCEL PINHEIRO PONTES<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">NILTON JOSE DA SILVA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="RP"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">RAFAEL LUCIANO LEMOS COPETI<div class="mobile-skill rp">REPARO</div></td><td class="skill"><span class="badge rp">REPARO</span></td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift off">—</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td><td class="shift work-rp">RP</td></tr><tr data-reg="Litoral" data-lider="Jefferson" data-skill="AR"><td class="sticky reg">Litoral</td><td class="sticky lider">Jefferson</td><td class="sticky tech">ROGERIO ALVES GARCIA<div class="mobile-skill ar">ATIVAÇÃO + REMANEJAMENTO</div></td><td class="skill"><span class="badge ar">ATIVAÇÃO + REMANEJAMENTO</span></td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">—</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td><td class="shift work-ar">AR</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer">
+    Período do modelo: 31/08/2026 a 31/12/2026. A distribuição 6×1 é uma proposta visual para o teste e deve ser ajustada à jornada/escala oficial.
+  </div>
+</div>
+
+<script>
+const reg=document.getElementById('reg'), lider=document.getElementById('lider'),
+  skill=document.getElementById('skill'), month=document.getElementById('month'),
+  fillStatus=document.getElementById('fill-status'), search=document.getElementById('search');
+const arDate=document.getElementById('ar-date'), arTechnicians=document.getElementById('ar-technicians'),
+      arEntry=document.getElementById('ar-entry'), clearAr=document.getElementById('clear-ar'),
+      clearAll=document.getElementById('clear-all'), arStatus=document.getElementById('ar-status');
+const selectAllDates=document.getElementById('select-all-dates');
+const activityButtons=document.querySelectorAll('.activity-button');
+const activityPlan=JSON.parse(localStorage.getItem('escala-atividades-plan') || '{}');
+let selectedActivity='AR';
+
+const dataInicial=new Date(2026,7,31);
+const dataFinal=new Date(2026,11,31);
+const nomesMeses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function formatarData(data){
+  return `${String(data.getDate()).padStart(2,'0')}/${String(data.getMonth()+1).padStart(2,'0')}/${data.getFullYear()}`;
+}
+
+function gerarCalendario(){
+  const cabecalho=document.querySelector('#escala thead tr');
+  const cabecalhosAtuais=Array.from(cabecalho.querySelectorAll('th.day'));
+  cabecalhosAtuais.forEach(th=>th.remove());
+  const datas=[];
+  for(let data=new Date(dataInicial); data<=dataFinal; data.setDate(data.getDate()+1)){
+    datas.push(new Date(data));
+  }
+  datas.forEach((data,index)=>{
+    const th=document.createElement('th');
+    const chave=`${data.getFullYear()}-${String(data.getMonth()+1).padStart(2,'0')}`;
+    th.className=`day${[0,6].includes(data.getDay()) ? ' weekend' : ''}`;
+    th.dataset.month=chave;
+    th.dataset.dayIndex=index;
+    th.title=formatarData(data);
+    th.innerHTML=`${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][data.getDay()]}<br><span>${String(data.getDate()).padStart(2,'0')}/${String(data.getMonth()+1).padStart(2,'0')}</span>`;
+    cabecalho.appendChild(th);
+  });
+  document.querySelectorAll('#escala tbody tr').forEach(tr=>{
+    const celulas=Array.from(tr.querySelectorAll('td.shift'));
+    celulas.forEach((cell,cellIndex)=>{
+      const data=datas[cellIndex];
+      cell.dataset.dayIndex=cellIndex;
+      cell.dataset.month=`${data.getFullYear()}-${String(data.getMonth()+1).padStart(2,'0')}`;
+    });
+    datas.slice(celulas.length).forEach((data,index)=>{
+      const td=document.createElement('td');
+      td.className=`shift off${[0,6].includes(data.getDay()) ? ' weekend' : ''}`;
+      td.dataset.dayIndex=celulas.length+index;
+      td.dataset.month=`${data.getFullYear()}-${String(data.getMonth()+1).padStart(2,'0')}`;
+      tr.appendChild(td);
+    });
+  });
+}
+
+gerarCalendario();
+
+const equipeAtualizada=[
+  ['Curitiba','Cristiano','ADRIANO JOAO LINO ROCHA'],
+  ['Curitiba','Cristiano','ALISSOM DA SILVA'],
+  ['Curitiba','Cristiano','DAVI LUIZ SERRANO'],
+  ['Curitiba','Cristiano','DIEGO FELIPE GOMES'],
+  ['Curitiba','Cristiano','DIEGO FELIZARDO DE OLIVEIRA'],
+  ['Curitiba','Cristiano','EDUARDO DE LIMA RIBEIRO ALEGRO'],
+  ['Curitiba','Cristiano','ERICO LEANDRO ROSA'],
+  ['Curitiba','Cristiano','HEBER DE SOUZA FLÁVIO'],
+  ['Curitiba','Cristiano','JONHATHAN ATTOS DE SOUSA'],
+  ['Curitiba','Cristiano','JOSE CARLOS ZACARIAS'],
+  ['Curitiba','Cristiano','LEONARDO FERNANDES LUCAS'],
+  ['Curitiba','Cristiano','LUCAS MARINHAK'],
+  ['Curitiba','Cristiano','LUCAS SILVA MARTINS'],
+  ['Curitiba','Cristiano','LUCIANO ANDRÉ DE OLIVEIRA'],
+  ['Curitiba','Cristiano','ANDERSON FABIANO DE OLIVEIRA'],
+  ['Curitiba','Israel','BRUNO ANTONIO DOS SANTOS WISNIESKI'],
+  ['Curitiba','Israel','ELIAS HENRIQUE DO CARMO ANDRADE'],
+  ['Curitiba','Israel','FERNANDO DE LARA BIAVA'],
+  ['Curitiba','Israel','GILBERTO DE OLIVEIRA MIRANDA'],
+  ['Curitiba','Israel','MARCELO PINHEIRO FERREIRA'],
+  ['Curitiba','Israel','MAURICIO CARLOS LUCAS'],
+  ['Curitiba','Israel','SAMUEL SANTOS'],
+  ['Curitiba','Israel','TIAGO SUREK'],
+  ['Curitiba','Israel','WALTER CHRISTIAN SILVA'],
+  ['Curitiba','Israel','WERYCLES GILBERTO DE OLVEIRA PEREI'],
+  ['Curitiba','Israel','CLEITON SAMONEK'],
+  ['Curitiba','Israel','GILSON RISKE'],
+  ['Curitiba','Israel','RICARDO JOSÉ GONZÁLEZ QUINTERO'],
+  ['Litoral','Jefferson','EVERTON BALBINO DE OLIVEIRA'],
+  ['Litoral','Jefferson','GABRIEL HENRIQUE PEREIRA'],
+  ['Litoral','Jefferson','JHONATAN AMADEU BATISTA'],
+  ['Litoral','Jefferson','JOSE ZUZA DE LIRA FILHO'],
+  ['Litoral','Jefferson','LEANDRO GARCIA FELISBINO'],
+  ['Litoral','Jefferson','MARCEL PINHEIRO PONTES'],
+  ['Litoral','Jefferson','NILTON JOSE DA SILVA'],
+  ['Litoral','Jefferson','RAFAEL LUCIANO LEMOS COPETI'],
+  ['Litoral','Jefferson','ROGERIO ALVES GARCIA'],
+  ['Litoral','Marcelo','ADRIANO CRUZ'],
+  ['Litoral','Marcelo','DENILSON LEME CORREA'],
+  ['Litoral','Marcelo','GABRIEL DE JESUS GONÇALVES'],
+  ['Litoral','Marcelo','HYURIT ANDREY MAGALHAES LIMA'],
+  ['Litoral','Marcelo','JACKSON FORGATI TEIXEIRA'],
+  ['Litoral','Marcelo','JOSÉ AUGUSTO RODRIGUES JUNIOR'],
+  ['Litoral','Marcelo','JOSÉ LUIS PARDO MEDINA'],
+  ['Litoral','Marcelo','RICARDO DO ROZARIO DA SILVA'],
+  ['Litoral','Marcelo','SERGIO PATRICK DOS SANTOS NUNES'],
+  ['Litoral','Marcelo','TELITON RENAN CARNEIRO GONÇALVES'],
+  ['Litoral','Marcelo','WENDY WILIAN GOUVEA MENDES']
+];
+
+function atualizarEquipe(){
+  const linhas=Array.from(document.querySelectorAll('#escala tbody tr'));
+  const modelo=linhas[linhas.length-1];
+  while(linhas.length < equipeAtualizada.length){
+    const novaLinha=modelo.cloneNode(true);
+    modelo.parentElement.appendChild(novaLinha);
+    linhas.push(novaLinha);
+  }
+  linhas.forEach((tr,index)=>{
+    if(index >= equipeAtualizada.length){ tr.remove(); return; }
+    const [regiao,lider,nome]=equipeAtualizada[index];
+    tr.dataset.reg=regiao;
+    tr.dataset.lider=lider;
+    const celulas=tr.querySelectorAll('td');
+    celulas[0].textContent=regiao;
+    celulas[1].textContent=lider;
+    celulas[2].childNodes[0].textContent=nome;
+    celulas[2].querySelector('.mobile-skill')?.remove();
+  });
+}
+
+atualizarEquipe();
+
+function prepararTecnicos(){
+  const nomes=new Set();
+  document.querySelectorAll('#escala tbody tr').forEach(tr=>{
+    const celula=tr.querySelector('.tech');
+    const nomeOriginal=celula.childNodes[0].textContent.trim();
+    const nome=nomeOriginal.replace(/^CIP\s*_\s*/i, '').trim();
+    celula.childNodes[0].textContent=`CIP _ ${nome}`;
+    const chave=normalizarNome(nome);
+    if(nomes.has(chave)){
+      tr.remove();
+    } else {
+      nomes.add(chave);
+    }
+  });
+}
+
+document.querySelectorAll('#escala thead th.day').forEach((th, index)=>{
+  const option=document.createElement('option');
+  option.value=index;
+  option.textContent=`${th.textContent.replace(/\s+/g, ' ').trim()} (${th.title})`;
+  arDate.appendChild(option);
+});
+
+prepararTecnicos();
+
+function normalizarNome(nome){
+  return nome.replace(/^CIP\s*_\s*/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function nomesDoCampo(){
+  return arTechnicians.value.split(/[\n,;]+/).map(nome=>nome.trim()).filter(Boolean);
+}
+
+function diasSelecionados(){
+  return Array.from(arDate.selectedOptions).map(option=>option.value);
+}
+
+function ehFimDeSemana(dia){
+  return document.querySelector(`#escala thead th.day[data-day-index="${dia}"]`)?.classList.contains('weekend');
+}
+
+function limparDias(){
+  document.querySelectorAll('#escala tbody tr').forEach(tr=>{
+    tr.querySelectorAll('td.shift').forEach(cell=>{
+      cell.textContent='';
+      cell.className='shift off';
+      cell.removeAttribute('title');
+    });
+  });
+}
+
+function renderizarAtividades(){
+  limparDias();
+  document.querySelectorAll('#escala tbody tr').forEach(tr=>{
+    const tecnico=normalizarNome(tr.querySelector('.tech').childNodes[0].textContent);
+    const temAR=Object.values(activityPlan).some(atividades=>(atividades || [])
+      .some(item=>item.atividade==='AR' && normalizarNome(item.nome)===tecnico));
+    tr.querySelectorAll('td.shift').forEach((cell, index)=>{
+      const dia=String(index);
+      const atividades=(activityPlan[dia] || []).filter(item=>normalizarNome(item.nome)===tecnico);
+      const atividadeAR=atividades.some(item=>item.atividade==='AR');
+      if(atividadeAR){
+        cell.textContent='AR';
+        cell.className='shift work-ar';
+        cell.title='AR lançado manualmente';
+        return;
+      }
+      if(ehFimDeSemana(dia)){
+        cell.textContent='Mult';
+        cell.className='shift work-mult';
+        cell.title='Mult definido para fim de semana';
+        return;
+      }
+      if(temAR){
+        cell.textContent='R';
+        cell.className='shift work-rp';
+        cell.title='R definido porque o técnico possui AR em outra data';
+        return;
+      }
+      if(atividades.length){
+        const atividade=atividades[atividades.length - 1].atividade;
+        cell.textContent=atividade;
+        cell.className=atividade==='AR' ? 'shift work-ar' : (atividade==='R' ? 'shift work-rp' : 'shift work-mult');
+        cell.title=`${atividade} lançado manualmente`;
+      }
+    });
+  });
+}
+
+function atualizarStatus(texto){ arStatus.textContent=texto; }
+
+arDate.addEventListener('change', ()=>{
+  selectAllDates.checked=arDate.selectedOptions.length===arDate.options.length;
+  const dia=diasSelecionados()[0];
+  const nomes=(activityPlan[dia] || [])
+    .filter(item=>item.atividade===selectedActivity).map(item=>item.nome);
+  arTechnicians.value=nomes.join('\n');
+});
+
+selectAllDates.addEventListener('change', ()=>{
+  Array.from(arDate.options).forEach(option=>option.selected=selectAllDates.checked);
+  arDate.dispatchEvent(new Event('change'));
+});
+
+activityButtons.forEach(button=>button.addEventListener('click', ()=>{
+  selectedActivity=button.dataset.activity;
+  activityButtons.forEach(item=>item.classList.toggle('active', item===button));
+  arDate.dispatchEvent(new Event('change'));
+  atualizarStatus(`Atividade selecionada: ${selectedActivity}.`);
+}));
+
+arEntry.addEventListener('submit', event=>{
+  event.preventDefault();
+  const nomes=nomesDoCampo();
+  const dias=diasSelecionados().filter(dia=>!ehFimDeSemana(dia));
+  dias.forEach(dia=>{
+    activityPlan[dia]=(activityPlan[dia] || [])
+      .filter(item=>item.atividade!==selectedActivity);
+    nomes.forEach(nome=>activityPlan[dia].push({nome, atividade:selectedActivity}));
+  });
+  localStorage.setItem('escala-atividades-plan', JSON.stringify(activityPlan));
+  renderizarAtividades();
+  filtrar();
+  atualizarStatus(`${nomes.length} técnico(s) marcado(s) para ${selectedActivity} em ${dias.length} data(s).`);
+});
+
+clearAr.addEventListener('click', ()=>{
+  const dias=diasSelecionados();
+  dias.forEach(dia=>delete activityPlan[dia]);
+  localStorage.setItem('escala-atividades-plan', JSON.stringify(activityPlan));
+  arTechnicians.value='';
+  renderizarAtividades();
+  filtrar();
+  atualizarStatus(`Lançamentos de ${dias.length} data(s) removidos.`);
+});
+
+clearAll.addEventListener('click', ()=>{
+  Object.keys(activityPlan).forEach(dia=>delete activityPlan[dia]);
+  localStorage.setItem('escala-atividades-plan', JSON.stringify(activityPlan));
+  arTechnicians.value='';
+  renderizarAtividades();
+  filtrar();
+  atualizarStatus('Todas as atividades dos dias foram removidas.');
+});
+
+function filtrar(){
+  const r=reg.value.toLowerCase(), l=lider.value.toLowerCase(), s=skill.value,
+        q=search.value.toLowerCase().trim();
+  document.querySelectorAll('#escala thead th.day, #escala tbody td.shift').forEach(cell=>{
+    cell.classList.toggle('month-hidden', Boolean(month.value) && cell.dataset.month !== month.value);
+  });
+  document.querySelectorAll('#escala tbody tr').forEach(tr=>{
+    const okR=!r || tr.dataset.reg.toLowerCase()===r;
+    const okL=!l || tr.dataset.lider.toLowerCase()===l;
+    const okS=!s || tr.dataset.skill===s;
+    const okQ=!q || tr.querySelector('.tech').innerText.toLowerCase().includes(q);
+    const dias=Array.from(tr.querySelectorAll('td.shift')).filter(cell=>{
+      return !month.value || cell.dataset.month===month.value;
+    });
+    const temDiaVazio=dias.some(cell=>cell.textContent.trim()==='');
+    const okPreenchimento=fillStatus.value!=='empty' || temDiaVazio;
+    tr.style.display=(okR&&okL&&okS&&okQ&&okPreenchimento)?'table-row':'none';
+  });
+}
+[reg,lider,skill,month,fillStatus,search].forEach(x=>x.addEventListener('input',filtrar));
+arDate.options[0].selected=true;
+arDate.dispatchEvent(new Event('change'));
+renderizarAtividades();
+</script>
+</body>
+</html>
